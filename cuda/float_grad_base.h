@@ -13,6 +13,9 @@ struct FloatGradRefBase;
 template <typename FloatType>
 struct FloatGradArray;
 
+template <typename FloatType>
+struct SharedFloatGradArray;
+
 /////////////////////////////////////////////////////////////////////////////
 /// SFINAE utility
 /////////////////////////////////////////////////////////////////////////////
@@ -27,6 +30,8 @@ template <typename T>
 std::true_type is_float_grad_impl(const FloatGradRefBase<T>*);
 template <typename T>
 std::true_type is_float_grad_impl(const FloatGradArray<T>*);
+template <typename T>
+std::true_type is_float_grad_impl(const SharedFloatGradArray<T>*);
 template <typename T>
 using is_float_grad = decltype(is_float_grad_impl(std::declval<T*>()));
 
@@ -45,6 +50,8 @@ using is_float_grad_ref = decltype(is_float_grad_ref_impl(std::declval<T*>()));
 std::false_type is_float_grad_array_impl(const void*);
 template <typename T>
 std::true_type is_float_grad_array_impl(const FloatGradArray<T>*);
+template <typename T>
+std::true_type is_float_grad_array_impl(const SharedFloatGradArray<T>*);
 template <typename T>
 using is_float_grad_array = decltype(is_float_grad_array_impl(std::declval<T*>()));
 
@@ -242,6 +249,16 @@ decltype(auto) get_grad(const T& t) {
     }
     else {
         static_assert(always_false<T>::value, "Unsupported type for get_grad");
+    }
+}
+
+template <typename T>
+inline __host__ __device__
+decltype(auto) get_data_ptr(const T& t) {
+    if constexpr (is_float_grad_array<T>::value) {
+        return t.data_ptr();
+    } else {
+        return t;
     }
 }
 
@@ -498,6 +515,37 @@ operator/=(T t, const OtherType& other) {
     return t;
 }
 
+//////////////////////////////////////////////////////////////////////////////
+/// Array operators
+//////////////////////////////////////////////////////////////////////////////
+
+template <typename T1, typename T2>
+__host__ __device__
+std::enable_if_t<is_float_grad_array<T1>::value 
+                 || is_float_grad_array<T2>::value,
+                 bool>
+operator==(const T1& a, const T2& b) {
+    return get_data_ptr(a) == get_data_ptr(b);
+}
+
+template <typename T1, typename T2>
+__host__ __device__
+std::enable_if_t<is_float_grad_array<T1>::value 
+                 || is_float_grad_array<T2>::value,
+                 bool>
+operator!=(const T1& a, const T2& b) {
+    return get_data_ptr(a) != get_data_ptr(b);
+}
+
+template <typename CastType, typename T>
+__host__ __device__
+auto cast(T a) {
+    if constexpr (is_float_grad_array<T>::value) {
+        return a.template cast<CastType>();
+    } else {
+        return reinterpret_cast<CastType*>(a);
+    }
+}
 
 #endif // FLOAT_GRAD_BASE_H
 
