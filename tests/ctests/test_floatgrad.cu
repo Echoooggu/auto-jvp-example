@@ -123,6 +123,14 @@ TEST(FloatGradTest, ScalarOperators) {
 
 }
 
+TEST(FloatGradTest, DoublePrecisionSqrt) {
+    FloatGrad<float> a(4.0f, 2.0f);
+
+    FloatGrad<double> c = sqrt(a);
+    // sqrt(4) = 2, grad = 1/2 * 2/sqrt(4)
+    EXPECT_TRUE(float_eq(c, FloatGrad<double>(2.0, 0.5))); 
+}
+
 TEST(FloatGradTest, ScalarCompoundOperators) {
     FloatGrad<float> a(3.0f, 1.0f);
     FloatGrad<float> b(4.0f, 2.0f);

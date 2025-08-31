@@ -5,4 +5,7 @@
 #include "cuda/float_grad_float4.h"
 #include "cuda/float_grad_array.h"
 #include "cuda/shared_float_grad_array.h"
+#include "cuda/float_grad_double.h"
+
+#include "cuda/helper_math.h"
 

@@ -65,6 +65,7 @@ inline int max(int a, int b) { return a > b ? a : b; }
 inline int min(int a, int b) { return a < b ? a : b; }
 
 inline float rsqrtf(float x) { return 1.0f / sqrtf(x); }
+
 #endif
 
 template <typename T1, typename T2>
@@ -76,10 +77,24 @@ fminf(T1 a, T2 b) { return a < b ? FloatGrad<float>(a) : FloatGrad<float>(b); }
 
 template <typename T1, typename T2>
 inline __host__ __device__
+std::enable_if_t<is_scalar_type<T1>::value && is_scalar_type<T2>::value
+                 && (is_float_grad<T1>::value || is_float_grad<T2>::value),
+                 FloatGrad<double>>
+min(T1 a, T2 b) { return a < b ? FloatGrad<double>(a) : FloatGrad<double>(b); }
+
+template <typename T1, typename T2>
+inline __host__ __device__
 std::enable_if_t<is_float_type<T1>::value && is_float_type<T2>::value
                  && (is_float_grad<T1>::value || is_float_grad<T2>::value),
                  FloatGrad<float>>
 fmaxf(T1 a, T2 b) { return a > b ? FloatGrad<float>(a) : FloatGrad<float>(b); }
+
+template <typename T1, typename T2>
+inline __host__ __device__
+std::enable_if_t<is_scalar_type<T1>::value && is_scalar_type<T2>::value
+                 && (is_float_grad<T1>::value || is_float_grad<T2>::value),
+                 FloatGrad<double>>
+max(T1 a, T2 b) { return a > b ? FloatGrad<double>(a) : FloatGrad<double>(b); }
 
 template <typename T1, typename = std::enable_if_t<is_float_type<T1>::value
                                                    && is_float_grad<T1>::value>>
