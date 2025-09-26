@@ -130,6 +130,7 @@ struct FloatGradBase {
     // virtual ~FloatGradBase() = 0;
     ~FloatGradBase();
 
+    __host__ __device__
     FloatGradBase() {}
 
     // Copy constructor
@@ -247,6 +248,12 @@ decltype(auto) get_grad(const T& t) {
     else if constexpr (std::is_same_v<std::remove_cv_t<T>, float>) {
         return 0.0f; // Default gradient for non-Floatgrad floats
     }
+    else if constexpr (std::is_same_v<std::remove_cv_t<T>, double>) {
+        return 0.0; // Default gradient for non-Floatgrad doubles
+    }
+    else if constexpr (std::is_same_v<std::remove_cv_t<T>, int>) {
+        return 0; // Default gradient for non-Floatgrad ints
+    }
     else {
         static_assert(always_false<T>::value, "Unsupported type for get_grad");
     }
@@ -280,7 +287,7 @@ std::enable_if_t<!(sizeof...(Args) == 2 &&
 // __noinline__ __host__ __device__
 __forceinline__ __host__ __device__
 FloatGradBase<FloatType>::FloatGradBase(Args&&... args)
-: data_{get_data(std::forward<Args>(args))...}, grad_{get_grad(std::forward<Args>(args))...} {}
+: data_(get_data(std::forward<Args>(args))...), grad_(get_grad(std::forward<Args>(args))...) {}
 
 template <typename FloatType>
 template <typename OtherType>
