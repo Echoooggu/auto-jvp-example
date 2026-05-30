@@ -221,7 +221,7 @@ struct FloatGrad : public FloatGradBase<FloatType> {
 //////////////////////////////////////////////////////////////////////////////
 /// Container
 //////////////////////////////////////////////////////////////////////////////
-#include "cuda/float_grad_array.h"
+#include "float_grad_array.h"
 
 
 //////////////////////////////////////////////////////////////////////////////
@@ -264,6 +264,15 @@ inline __host__ __device__
 decltype(auto) get_data_ptr(const T& t) {
     if constexpr (is_float_grad_array<T>::value) {
         return t.data_ptr();
+    } else {
+        return t;
+    }
+}
+template <typename T>
+inline __host__ __device__
+decltype(auto) get_grad_ptr(const T& t) {
+    if constexpr (is_float_grad_array<T>::value) {
+        return t.grad_ptr();
     } else {
         return t;
     }
